@@ -1,66 +1,37 @@
-# Skill Template
+# deslop
 
-A meta-skill and GitHub template for creating and publishing portable [Agent Skills](https://agentskills.io).
+An [Agent Skill](https://agentskills.io) for rehabilitating low-quality, unmaintainable codebases.
 
-## Use it with an agent
+Most "deslop" skills clean AI slop out of a single diff. This one takes on the whole codebase, and it is built around one thesis: **the human must make every architectural decision that lacks an obvious answer, and the agent must earn those decisions with evidence.**
 
-Install the meta-skill:
+## How it works
 
-```bash
-npx skills add elimelt/skill-template --skill skill-template
-```
+Three phases, with hard gates between them:
 
-Then ask your agent:
+1. **Audit** (autonomous). Parallel read-only subagents map the real architecture: dependency structure, hotspots (churn x complexity), duplication, dead code, test reality, dependency rot, conventions, build health. Facts are cited. Judgments are withheld and flagged as numbered decision points. Output: `deslop/AUDIT.md`.
+2. **Align** (human-in-the-loop). The agent briefs you, probes your risk policy (behavior preservation, frozen interfaces, sacred code, test bar, scope), then walks you through each decision point with evidence, options, tradeoffs, and one recommendation. It verifies you understand the consequences, not just that you clicked through. Output: `deslop/PLAN.md`, which you explicitly approve.
+3. **Execute** (massively parallel). Subagents implement the approved work items in conflict-free waves, one commit per item, verifying after each. Any decision the plan does not answer stops the item and escalates back to you. No improvised architecture. Output: `deslop/REPORT.md` with before/after metrics.
 
-> Use skill-template to create and publish a skill that reviews database migrations for production risks.
+The `deslop/` artifacts in your repo are the source of truth, so a rehabilitation can span many sessions and resume cleanly.
 
-The skill guides the agent through scoping the workflow, creating a repository from this template, writing the skill, validating it, and publishing it to GitHub. It separates local creation from remote publishing so the agent only creates or pushes a repository when you ask it to.
-
-## Use it manually
-
-1. Select **Use this template** on GitHub and create a new repository.
-2. Clone the new repository.
-3. Initialize the skill:
-
-   ```bash
-   python3 scripts/init_skill.py my-skill \
-     --description "Explain what the skill does and when an agent should use it."
-   ```
-
-4. Replace the generated instructions in `skills/my-skill/SKILL.md` with the workflow the agent should follow.
-5. Add `scripts/`, `references/`, or `assets/` inside the skill directory only when the workflow needs them.
-6. Validate the skill:
-
-   ```bash
-   ./scripts/validate.sh
-   ```
-
-The validator uses the reference implementation of the open Agent Skills specification. Pull requests and pushes to `main` run the same check in GitHub Actions.
-
-## Publish
-
-Push the repository to GitHub. No package build or registry upload is required:
+## Install
 
 ```bash
-git add .
-git commit -m "Publish my skill"
-git push
+npx skills add elimelt/skill-deslop --skill deslop
 ```
 
-Anyone can then install it with the open skills CLI:
+## Use
+
+Point your agent at a repo and ask:
+
+> Deslop this codebase.
+
+or
+
+> This codebase is unmaintainable. Audit it and help me fix it.
+
+## Validate
 
 ```bash
-npx skills add <owner>/<repo> --skill my-skill
+./scripts/validate.sh
 ```
-
-Replace `<owner>/<repo>` and `my-skill` with the GitHub repository and the `name` from `SKILL.md`.
-
-## Authoring principles
-
-- Put both what the skill does and when to use it in the frontmatter `description`.
-- Keep `SKILL.md` concise and action-oriented; agents load the entire file when the skill activates.
-- Move detailed documentation to `references/` and deterministic utilities to `scripts/`.
-- Test bundled scripts directly, in addition to running the format validator.
-- Review third-party skills and scripts before installing or running them.
-
-See the [Agent Skills specification](https://agentskills.io/specification) for the complete format.
